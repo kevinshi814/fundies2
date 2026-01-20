@@ -1,0 +1,14 @@
+User guide:
+
+You control the player, represented by a person.
+Use the arrow keys to move the player up, down, left, and right. Press the U key to undo moves.
+The goal of the game is to have all targets have a matching colored trophy on it.
+
+You can freely move into blank spaces, onto targets, into holes, and on ice.
+If you move into a space with a trophy or crate, you will push it if it can be pushed to the next space (in your direction of travel).
+You can only push one item at a time.
+
+You and items will slide across ice blocks until you get off of ice or are blocked from moving further.
+Objects that fall into holes will fall in and be destroyed (along with the hole). If that object is the player, you lose the game.
+
+The number of moves you make, including undos, is counted as your score. Your score is displayed in the upper-left corner and when you win.

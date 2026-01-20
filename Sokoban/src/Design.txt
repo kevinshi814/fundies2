@@ -1,0 +1,126 @@
+Design overview
+
+Game classes
+
+class Game
+The Game class acts as the liaison between the player and the game logic.
+It is where the level is drawn and the key presses are handled.
+Methods:
+- public WorldScene makeScene(): draws the level of the game
+- public void onKeyEvent(String key): moves the player and updates the score
+- public boolean shouldWorldEnd(): determines if the game is won and the program should end
+- public WorldScene lastScene(String msg): displays the "You win" or "You lose" screen
+
+class Level
+The Level class represents a level in the game, contained grids of items.
+A grid is expressed as a list of rows of items, i.e. a list of lists
+It has two grids: ground, which represents the items on the ground (targets),
+and contents, which represents the items at the level of the player (everything else).
+It has a constructor to build levels out of strings.
+An instance of the Level class exists inside of each Game object.
+The Game object, when something needs to happen, delegates to the Level object
+to handle the logic of that action, such as moving the player.
+The Level object also stores its most recent previous state in a Level field called prevState,
+to allow for the player to undo their last move.
+Methods:
+- WorldImage draw(): draws what the level should look like
+- boolean levelWon(): determines if the level is in a winning state
+- boolean levelLost(): determines if the level is in a lost state
+- Optional<Posn> findPlayer(): returns the position of the player in the grid, if there is a player
+- void activateMove(): performs the player move operation, updating the prevState field to the state before movement
+- void movePlayer(Level level, Direction direction):
+    finds the player in the level, and moves it one space in the given direction, with any derived motions as described in UserGuide.txt
+- void moveAt(Posn pos, Direction dir): moves the content item at the given position one space in the given direction, with any
+    derived motion as described in UserGuide.txt
+- also has various helper methods to change the item at some ground/content position, check if a pos is within the grid, and to update and retrieve
+    the previous state
+
+|| Sokoban uses ArrayList's internally to store all list-like data ||
+
+Level classes and interfaces:
+
+class Conversion
+The Conversion class represents a conversion from a string of length 1 to an item.
+It is used in the secondary constructor to make Levels.
+Methods:
+- String getInput(): returns the string that this conversion is meant to converts
+- IItem getOutput(): returns the item that this conversion will convert a string to
+
+interface IItem
+The IItem interface represents an item in the game. This may be one of:
+- the player
+- a blank tile
+- a hole
+- a ice block
+- a wall
+- a box
+- a trophy
+- a target
+Methods:
+- WorldImage draw(): returns an image of the item
+- Boolean itemWon(IItem content): assuming this item is on the ground and the given item is above it,
+    could they win? This returns false only if this is a target and content is not a same-colored trophy
+- Boolean rightTrophy(String color): determines if this item is a trophy of the given color
+- Boolean sameItem(IItem itm): determines if this item and the given item are the same
+  - Has 6 helpers, Boolean sameX(X itm), used in double dispatch
+- boolean isOpen(): determines if this cell is open for something to move into
+
+abstract class AItem
+This class represents an abstract item. All of the item classes below extend this class.
+
+class Blank
+This represents a blank tile. These are the only items that should appear on both layers of a level.
+In the game, a tile will only appear blank if both layers of the level contain blank tiles.
+
+class Target
+This represents a colored target. The game is won if every target has a trophy of the same color above it.
+
+class Player
+This represents the player. The player can move this by pressing the arrow keys.
+
+class Wall
+This represents a wall. The player cannot move into walls.
+
+class Box
+This represents a box. Boxes can be pushed.
+
+class Trophy
+This represents a colored trophy. Trophies can be pushed.
+
+class Hole
+This represents a hole in the ground. Objects can fall into holes.
+
+class Ice
+This represents an ice tile. Objects will slide across ice, only stopping if they are blocked or leave ice.
+
+
+Function classes
+
+class Utils
+This class stores various useful functions that do not need to be passed into any abstractions.
+Functions:
+- String verifySingle(String s): returns the string if it is one character long; throws an error otherwise
+- IList<String> splitString(String s, String divider): splits the given string into smaller strings at the divider
+    and returns the strings as a list, leaving out empty strings (where the divider appears twice in a row)
+- IList<IList<IItem>> makeLevel(String level, IList<Conversion> conversions):
+    returns a grid of items corresponding to the string, with characters represented as items via the conversions,
+	where new line characters are row boundaries
+- Posn adjacentPosn(Posn pos, Direction dir): returns the posn adjacent to the given posn in the given direction
+- <T> ArrayList<ArrayList<T>> copyGrid(ArrayList<ArrayList<T>> grid):
+	returns a copy of the grid, but with all lists as new objects
+	
+class Convert
+A function class to convert Strings into IItems
+Initialized with a list of conversions
+
+class FindConversion
+A function class to find the conversion for a given string, and throws an error if there is none
+Initialized with a list of conversions
+
+Miscellaneous
+
+interface IConstants
+This interface holds various constants. Classes that use these constants implement this interface.
+
+enum Direction
+One of UP, DOWN, LEFT, or RIGHT
